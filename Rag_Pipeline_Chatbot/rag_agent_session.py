@@ -84,7 +84,7 @@ def process_document(path):
   st.session_state.document_uploaded = True
 
 
-# file uploaded/ upload ui
+# upload ui
 if not st.session_state.document_uploaded:
   uploaded = st.file_uploader(label="Select PDF Files", type=['pdf'], accept_multiple_files=True)
   if uploaded:
@@ -111,11 +111,12 @@ if st.session_state.document_uploaded and st.session_state.agent:
     st.chat_message('user').markdown(query)
     st.session_state.messages.append({'role':'user', 'content' : query})
     
-    with st.chat_message('ai'):
-      response = st.write_stream(chunk[0].content for chunk in st.session_state.agent.stream(
+    response = st.session_state.agent.invoke(
         {'messages' : [{'role' : 'user', 'content' : query}]},
-        {'configurable' : {'thread_id' : '1'}},
-        stream_mode='messages'
-      ))
-      
-    st.session_state.messages.append({'role':'ai', 'content' : response})
+        {'configurable' : {'thread_id' : '1'}}
+      )
+    
+    answer = response['messages'][-1].content
+    
+    st.chat_message('ai').markdown(answer)
+    st.session_state.messages.append({'role':'ai', 'content' : answer})
